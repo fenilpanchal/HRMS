@@ -1,0 +1,57 @@
+
+
+version: '3.9'
+services:
+  mysql:
+    image: mysql:8
+    container_name: hrms-mysql
+    environment:
+      MYSQL_DATABASE: hrmsdb
+      MYSQL_USER: hrmsuser
+      MYSQL_PASSWORD: hrmspassword
+      MYSQL_ROOT_PASSWORD: rootpassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - hrms-mysql-data:/var/lib/mysql
+    networks:
+      - hrms-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./hrms-backend
+    container_name: hrms-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/hrmsdb?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: hrmsuser
+      SPRING_DATASOURCE_PASSWORD: hrmspassword
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ports:
+      - "8080:8080"
+    networks:
+      - hrms-net
+
+  frontend:
+    build: ./hrms-frontend
+    container_name: hrms-frontend
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+    networks:
+      - hrms-net
+
+networks:
+  hrms-net:
+
+volumes:
+  hrms-mysql-data:
+
+

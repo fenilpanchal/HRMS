@@ -1,0 +1,21 @@
+
+<h3>Employees</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Active</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let e of employees">
+      <td>{{ e.employeeCode }}</td>
+      <td>{{ e.firstName }} {{ e.lastName }}</td>
+      <td>{{ e.email }}</td>
+      <td>{{ e.active ? 'Yes' : 'No' }}</td>
+    </tr>
+  </tbody>
+</table>
+
